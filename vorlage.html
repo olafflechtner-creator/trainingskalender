@@ -240,7 +240,7 @@ pl+='<polygon fill="'+zc((s.p0+s.p1)/2)+'" points="'+x0.toFixed(1)+','+Y(0).toFi
 return '<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Leistungsprofil der Einheit in Watt über die Zeit">'+g+pl+tk+'</svg>'}
 
 function zwo(w){var f=FTP;var d=w.desc+(w.kd==='e'?' Annahme FTP '+f+' W. Locker, Gespräch muss möglich sein.':' Annahme FTP '+f+' W; alle Werte in Prozent der FTP.');
-var body=w.o.steps.map(function(s){if(s.kind==='W')return '<Warmup Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';if(s.kind==='C')return '<Cooldown Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';return '<SteadyState Duration="'+s.s+'" Power="'+s.p0.toFixed(2)+'"'+(s.cad?' Cadence="'+s.cad+'"':'')+'/>'}).join('');
+var body=w.o.steps.map(function(s){if(s.kind==='W')return '<Warmup Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';if(s.kind==='F')return '<FreeRide Duration="'+s.s+'" FlatRoad="1"/>';if(s.kind==='C')return '<Cooldown Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';return '<SteadyState Duration="'+s.s+'" Power="'+s.p0.toFixed(2)+'"'+(s.cad?' Cadence="'+s.cad+'"':'')+'/>'}).join('');
 return '<?xml version="1.0" encoding="UTF-8"?>\n<workout_file><author>Claude</author><name>'+esc('W'+pad(w.wk)+' '+w.day+' '+w.name)+'</name><description>'+esc(d)+'</description><sportType>bike</sportType><tags><tag name="'+esc(w.tag)+'"/></tags><workout>'+body+'</workout></workout_file>'}
 
 /* ZIP ohne Kompression, ohne externe Bibliothek (funktioniert offline) */
