@@ -268,7 +268,7 @@ el.innerHTML='<div class="dh"><h2>'+esc(w.name)+'</h2><span>'+w.day+' '+w.date+'
 '<div class="tw"><table><thead><tr><th>Abschnitt</th><th>Dauer</th><th>Anteil FTP</th><th>Leistung</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
 '<p class="desc">'+esc(w.desc)+' Rechnerisch: TSS = Dauer x IF² x 100 bei FTP '+FTP+' W.</p>'+
 '<button class="btn main" id="onebtn">Als .zwo herunterladen</button>';
-document.getElementById('onebtn').addEventListener('click',function(){download(w.file+'.zwo',new Blob([zwo(w)],{type:'application/xml'}))})}
+document.getElementById('onebtn').addEventListener('click',function(){download(w.file+'.zwo',new Blob([zwo(w)],{type:'application/octet-stream'}))})}
 
 function renderAll(){renderDay();renderTabs();renderCal()}
 
