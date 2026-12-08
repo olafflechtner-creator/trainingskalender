@@ -158,6 +158,7 @@ function bOpenL(){var o=mk();o.add(900,.45,.7,'W','Aufwärmen');o.add(1200,.62,.
 function bAnt(total){var o=mk();o.add(600,.5,.65,'W','Aufwärmen');o.add((total-25)*60,.62,.62,'S','Locker');for(var k=0;k<3;k++){o.add(10,1.4,1.4,'S','Antritt '+(k+1)+'/3');o.add(170,.55,.55,'S','Locker')}o.add(360,.55,.45,'C','Ausfahren');return o}
 function bEin(){var o=mk();o.add(600,.5,.7,'W','Aufwärmen');for(var l=0;l<3;l++){o.add(30,1.1,1.1,'S','Kurz hart '+(l+1)+'/3');o.add(90,.55,.55,'S','Locker')}o.add(120,.55,.55,'S','Locker');return o}
 var KD={'Sweetspot':['Sweetspot','Sweetspot, gleichmäßig, Kadenz 85 bis 95.'],'Sweetspot light':['Sweetspot','Kurze Sweetspot-Einheit in der Erholungswoche, Kadenz 85 bis 95.'],'Schwelle':['Threshold','Schwelle knapp unter FTP, Kadenz 85 bis 95.'],'VO2max':['VO2max','VO2max-Intervalle, hart aber kontrolliert, Kadenz 90 und mehr. Pausen locker treten.'],'Kraft':['Strength','Kraftausdauer im Sitzen bei niedriger Kadenz (50 bis 60 U/min), Druck aus den Beinen.']};
+function bVar(){var o=mk();o.add(600,0.4912,0.5789,'W','Einrollen');for(var i=0;i<3;i++){o.add(300,0.614,0.614,'S','Block '+(i+1)+'/3');o.add(180,0.5263,0.5263,'S','Locker')}for(var j=0;j<4;j++){o.add(60,0.7193,0.7193,'S','Kadenz 100+ '+(j+1)+'/4',true,100);o.add(120,0.5263,0.5263,'S','Locker')}o.add(180,0.4561,0.4561,'C','Ausrollen');return o}
 function slug(s){return s.replace(/ö/g,'oe').replace(/ä/g,'ae').replace(/ü/g,'ue').replace(/Ö/g,'Oe').replace(/ß/g,'ss').replace(/ø/g,'o').replace(/[ -]+/g,'_').replace(/[^A-Za-z0-9_]/g,'')}
 function pc(p){return Math.round(p*100)}
 function mkW(sp){var t=sp[0];
@@ -170,6 +171,7 @@ if(t==='L'){var bl=sp[2];return {name:sp[4]||'Langer Ritt mit Tempo',tag:'Endura
 if(t==='O')return {name:'Öffner',tag:'Openers',desc:'Öffner, 3 Tage vor dem Rennen. Kurz, aber knackig.',o:bOpen(),kd:'c',hl:'3 x 3 min @ {w:1.02} (102 %), 2 x 15 s Sprint, 3 min locker dazwischen'};
 if(t==='OL')return {name:'Öffner lang',tag:'Openers',desc:'Rennwoche: Beine wachhalten mit drei kurzen Tempoblöcken. Nicht mehr als geplant.',o:bOpenL(),kd:'c',hl:'3 x 3 min @ {w:0.88} (88 %), sonst locker'};
 if(t==='A')return {name:'Locker mit Antritten',slugx:'Locker_Antritte_'+sp[1],tag:'Openers',desc:'Beine wachhalten, 3 kurze Antritte.',o:bAnt(sp[1]),kd:'c',hl:sp[1]+' min locker @ {w:0.62}, 3 x 10 s Antritt @ {w:1.4}'};
+if(t==='V')return {name:'Locker variiert',slugx:'Locker_variiert',tag:'Endurance',desc:'Locker mit Abwechslung statt gleichmäßig, Ø ca. 160 W.',o:bVar(),kd:'e',hl:'10 min einrollen {w:0.4912} bis {w:0.5789}, 3 x (5 min @ {w:0.614} + 3 min @ {w:0.5263}), 4 x (1 min @ {w:0.7193}, Trittfrequenz 100+, + 2 min @ {w:0.5263}), 3 min ausrollen @ {w:0.4561}'};
 if(t==='EIN')return {name:'Einrollen',tag:'Openers',desc:'Einrollen vor dem Rennen (18 min).',o:bEin(),kd:'c',hl:'3 x 30 s @ {w:1.1} (110 %), sonst locker'};
 return null}
 function sts(o){var sec=0,tss=0,wsum=0;o.steps.forEach(function(s){var a=s.p0,b=s.p1;sec+=s.s;tss+=s.s/3600*((a*a+a*b+b*b)/3)*100;wsum+=s.s*(a+b)/2});var h=sec/3600;return {sec:sec,tss:tss,IF:Math.sqrt(tss/(h*100)),avg:wsum/sec}}
@@ -184,7 +186,7 @@ var WKS=[
 {t:'Belastung 1',m:[11,16],ev:'Fr 20.11. frei, langer Ritt am Sa',Di:K('Sweetspot',3,15,.9,5),Mi:E(60,.6,'Locker'),Do:K('Sweetspot',2,25,.9,8),Sa:E(180,.62,'Langer Ritt'),So:E(120,.6,'Grundlage')},
 {t:'Belastung 2',m:[11,23],ev:'Fr max. 3 h, Sa 28.11. ruhige Tour, So 29.11. frei',Di:K('Sweetspot',4,12,.9,4),Mi:E(60,.6,'Locker'),Do:K('Schwelle',5,8,.97,4),Fr:['L',180,[[20,.78],[20,.78]],10],Sa:E(180,.53,'Ruhige Tour','Ruhige Tour, überwiegend flach, ohne Trainingsanspruch: unter 160 W, Puls niedrig. KH 30 bis 50 g pro Stunde.')},
 {t:'Erholung',m:[11,30],ev:'WTC #3 (So 06.12.)',Di:K('Sweetspot light',2,12,.88,5),Mi:E(60,.58,'Locker'),Do:['O'],Fr:E(90,.58,'Locker'),Sa:['A',45],So:wtc(3)},
-{t:'Belastung 1',m:[12,7],ev:'',st:['Mo','Do'],Di:E(45,.58,'Locker'),Mi:K('Schwelle',4,8,.99,4),Do:K('Sweetspot',2,20,.9,6),Fr:E(180,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
+{t:'Belastung 1',m:[12,7],ev:'',st:['Mo','Do'],Di:['V'],Mi:K('Schwelle',4,8,.99,4),Do:K('Sweetspot',2,20,.9,6),Fr:E(180,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
 {t:'Belastung 2',m:[12,14],ev:'',Di:K('Sweetspot',3,20,.9,5),Mi:E(60,.6,'Locker'),Do:K('Schwelle',4,10,.98,5),Fr:['L',210,[[20,.78],[20,.78]],10],Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
 {t:'Erholung',m:[12,21],ev:'Weihnachtswoche',Di:E(60,.58,'Locker'),Mi:E(45,.58,'Locker'),Do:K('Sweetspot light',2,12,.88,5),Fr:E(120,.58,'Locker'),Sa:E(60,.58,'Locker'),So:E(90,.58,'Locker')},
 {t:'Belastung 1',m:[12,28],ev:'',Di:K('Schwelle',3,12,.97,5),Mi:E(60,.6,'Locker'),Do:K('Sweetspot',3,15,.9,5),Fr:E(210,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},

@@ -1,5 +1,5 @@
 // Automatisch erzeugt von build.js
-const V = 'tk-313651cd1d';
+const V = 'tk-c800e8f0ee';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
