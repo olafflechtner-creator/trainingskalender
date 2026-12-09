@@ -136,7 +136,7 @@ td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7p
 <div id="cal"></div>
 <div class="tot" id="tot"></div>
 <div class="bar"><button class="btn" id="phbtn"></button><button class="btn" id="allbtn"></button></div>
-<p class="note">Die .zwo-Dateien rechnen in Prozent der FTP: in Zwift importieren oder z. B. in Intervals.icu laden und von dort auf Wahoo oder Garmin synchronisieren. Abgehakte Einheiten werden nur auf diesem Gerät gespeichert.</p>
+<p class="note">Die .zwo-Dateien rechnen in Prozent der FTP: in Zwift importieren oder z. B. in Intervals.icu laden und von dort auf Wahoo oder Garmin synchronisieren. Die ZIP-Dateien enthalten im Ordner garmin zusätzlich .fit-Dateien mit festen Watt für Garmin. Abgehakte Einheiten werden nur auf diesem Gerät gespeichert.</p>
 </section>
 </div>
 </div>
@@ -336,12 +336,51 @@ function zwo(w){var f=FTP;var d=w.desc+(w.kd==='e'?' Annahme FTP '+f+' W. Locker
 var body=w.o.steps.map(function(s){if(s.kind==='W')return '<Warmup Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';if(s.kind==='F')return '<FreeRide Duration="'+s.s+'" FlatRoad="1"/>';if(s.kind==='C')return '<Cooldown Duration="'+s.s+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"/>';return '<SteadyState Duration="'+s.s+'" Power="'+s.p0.toFixed(2)+'"'+(s.cad?' Cadence="'+s.cad+'"':'')+'/>'}).join('');
 return '<?xml version="1.0" encoding="UTF-8"?>\n<workout_file><author>Claude</author><name>'+esc('W'+pad(w.wk)+' '+w.day+' '+w.name)+'</name><description>'+esc(d)+'</description><sportType>bike</sportType><tags><tag name="'+esc(w.tag)+'"/></tags><workout>'+body+'</workout></workout_file>'}
 
+/*FIT-START*/
+/* Garmin-Workout als .fit (feste Watt aus der aktuellen FTP). Für Garmin-Geräte (USB: Ordner Garmin\NewFiles) oder Intervals.icu. */
+var FITCRC=[0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+function fitCrc(b,from,to){var c=0;for(var i=from;i<to;i++){var x=b[i],t=FITCRC[c&15];c=(c>>4)&0x0FFF;c=c^t^FITCRC[x&15];t=FITCRC[c&15];c=(c>>4)&0x0FFF;c=c^t^FITCRC[(x>>4)&15]}return c}
+function fitStr(s,n){var e=new TextEncoder().encode(s),o=new Uint8Array(n),l=Math.min(e.length,n-1);while(l>0&&(e[l]&0xC0)===0x80)l--;o.set(e.subarray(0,l));return o}
+function fitSteps(w,ftp){
+var src=w.o.steps.map(function(s){return {s:s.s,p0:s.p0,p1:s.p1,kind:s.kind,cad:s.cad}});
+var same=function(a,b){return a.s===b.s&&a.p0===b.p0&&a.p1===b.p1&&a.kind===b.kind&&a.cad===b.cad};
+var out=[],i=0;
+while(i<src.length){var best=null;
+for(var L=1;L<=4&&i+L<=src.length;L++){var k=1;while(i+(k+1)*L<=src.length){var ok=true;for(var j=0;j<L;j++)if(!same(src[i+j],src[i+k*L+j])){ok=false;break}if(!ok)break;k++}
+if(k>=2&&(!best||L*k>best.L*best.k))best={L:L,k:k}}
+if(best){var start=out.length;for(var j=0;j<best.L;j++)out.push(src[i+j]);out.push({rep:true,from:start,n:best.k});i+=best.L*best.k}
+else{out.push(src[i]);i++}}
+return out.map(function(s){if(s.rep)return s;
+var p=(s.p0+s.p1)/2,lo,hi,name,inten;
+if(s.p0!==s.p1){lo=Math.round(Math.min(s.p0,s.p1)*ftp);hi=Math.round(Math.max(s.p0,s.p1)*ftp)}else{lo=Math.round((p-.03)*ftp);hi=Math.round((p+.03)*ftp)}
+if(s.kind==='W'){name='Aufwaermen';inten=2}else if(s.kind==='C'){name='Ausfahren';inten=3}else if(s.kind==='F'){name='Test frei';inten=0}
+else if(p>=.75){name=Math.round(p*ftp)+' W'+(s.cad?' Kad '+s.cad:'');inten=0}else if(s.s<=600){name='Locker';inten=1}else{name='Grundlage';inten=0}
+return {s:s.s,lo:lo,hi:hi,name:name,inten:inten,open:s.kind==='F'}})}
+function fit(w){var ftp=FTP,steps=fitSteps(w,ftp),bytes=[];
+function u8(v){bytes.push(v&255)}function u16(v){u8(v);u8(v>>>8)}function u32(v){u16(v&0xFFFF);u16(v>>>16)}function raw(a){for(var i=0;i<a.length;i++)bytes.push(a[i])}
+function def(local,glob,fields){u8(0x40|local);u8(0);u8(0);u16(glob);u8(fields.length);fields.forEach(function(f){u8(f[0]);u8(f[1]);u8(f[2])})}
+var NAME=40,SN=16;
+def(0,0,[[0,1,0x00],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]]);
+u8(0);u8(5);u16(255);u16(0);u32((Date.now()/1000)>>>0);u32(Math.floor(Date.now()/1000-631065600)>>>0);
+def(1,26,[[4,1,0x00],[6,2,0x84],[8,NAME,0x07]]);
+u8(1);u8(2);u16(steps.length);raw(fitStr('W'+pad(w.wk)+' '+w.day+' '+w.name,NAME));
+def(2,27,[[254,2,0x84],[0,SN,0x07],[1,1,0x00],[2,4,0x86],[3,1,0x00],[4,4,0x86],[5,4,0x86],[6,4,0x86],[7,1,0x00]]);
+steps.forEach(function(s,i){u8(2);u16(i);
+if(s.rep){raw(fitStr('',SN));u8(6);u32(s.from);u8(255);u32(s.n);u32(0xFFFFFFFF);u32(0xFFFFFFFF);u8(255);return}
+raw(fitStr(s.name,SN));u8(0);u32(s.s*1000);
+if(s.open){u8(2);u32(0);u32(0xFFFFFFFF);u32(0xFFFFFFFF)}else{u8(4);u32(0);u32(s.lo+1000);u32(s.hi+1000)}
+u8(s.inten)});
+var n=bytes.length,b=new Uint8Array(14+n+2);
+b[0]=14;b[1]=0x10;b[2]=2132&255;b[3]=2132>>8;b[4]=n&255;b[5]=(n>>>8)&255;b[6]=(n>>>16)&255;b[7]=(n>>>24)&255;b[8]=46;b[9]=70;b[10]=73;b[11]=84;
+var hc=fitCrc(b,0,12);b[12]=hc&255;b[13]=hc>>8;b.set(bytes,14);var fc=fitCrc(b,0,14+n);b[14+n]=fc&255;b[15+n]=fc>>8;return b}
+/*FIT-END*/
+
 /* ZIP ohne Kompression, ohne externe Bibliothek (funktioniert offline) */
 var CRCT=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 function makeZip(files){var enc=new TextEncoder(),parts=[],cen=[],off=0,now=new Date();
 var tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
-files.forEach(function(f){var nm=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+files.forEach(function(f){var nm=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
 var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
 parts.push(lh.buffer,nm,data);
 var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
@@ -350,7 +389,7 @@ var csize=cen.reduce(function(a,b){return a+b.byteLength},0);
 var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,csize,true);end.setUint32(16,off,true);
 return new Blob(parts.concat(cen,[end.buffer]),{type:'application/zip'})}
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
-function saveZip(name,list){download(name,makeZip(list.map(function(w){return {name:w.file+'.zwo',data:zwo(w)}})))}
+function saveZip(name,list){var f=[];list.forEach(function(w){f.push({name:w.file+'.zwo',data:zwo(w)});f.push({name:'garmin/'+w.file+'.fit',data:fit(w)})});download(name,makeZip(f))}
 
 function renderDetail(){var w=D.filter(function(x){return x.id===sel})[0];var el=document.getElementById('detail');if(!el)return;if(!w){el.innerHTML='';return}
 if(w.race){var h=w.minutes/60,IFr=Math.sqrt(w.tss/(h*100));el.innerHTML='<div class="dh"><h2>'+esc(w.name)+' (Rennen)</h2><span>'+w.day+' '+w.date+' · Woche '+w.wk+'</span></div><div class="mg"><div class="m"><p class="l">Dauer</p><p class="v">'+hm(w.minutes)+' h</p></div><div class="m"><p class="l">TSS (geschätzt)</p><p class="v">ca. '+w.tss+'</p></div><div class="m"><p class="l">IF (geschätzt)</p><p class="v">ca. '+dc(IFr)+'</p></div><div class="m"><p class="l">Ø Leistung (geschätzt)</p><p class="v">ca. '+Math.round(IFr*FTP)+' W</p></div></div><p class="desc">'+esc(w.info)+' Rennen sind kein Workout zum Herunterladen, die Werte sind geschätzt und nicht gemessen. Davor ca. 18 min Einrollen (Einheit am selben Tag).</p>';return}
@@ -360,8 +399,10 @@ el.innerHTML='<div class="dh"><h2>'+esc(w.name)+'</h2><span>'+w.day+' '+w.date+'
 '<p class="hl"><b style="font-weight:500">Hauptteil:</b> '+esc(hl(w))+'</p><div class="ch">'+chart(w.o,FTP)+'</div>'+
 '<div class="tw"><table><thead><tr><th>Abschnitt</th><th>Dauer</th><th>Anteil FTP</th><th>Leistung</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
 '<p class="desc">'+esc(w.desc)+' Rechnerisch: TSS = Dauer x IF² x 100 bei FTP '+FTP+' W.</p>'+
-'<button class="btn main" id="onebtn">Als .zwo herunterladen</button>';
-document.getElementById('onebtn').addEventListener('click',function(){download(w.file+'.zwo',new Blob([zwo(w)],{type:'application/octet-stream'}))})}
+'<div class="bar"><button class="btn main" id="onebtn">Als .zwo herunterladen</button><button class="btn main" id="fitbtn">Für Garmin (.fit)</button></div>'+
+'<p class="note">.fit mit festen Watt bei FTP '+FTP+' W (Zielbereich ±3 % FTP): über Intervals.icu an Garmin Connect schicken oder per USB-Kabel in den Ordner Garmin/NewFiles kopieren.</p>';
+document.getElementById('onebtn').addEventListener('click',function(){download(w.file+'.zwo',new Blob([zwo(w)],{type:'application/octet-stream'}))});
+document.getElementById('fitbtn').addEventListener('click',function(){download(w.file+'.fit',new Blob([fit(w)],{type:'application/octet-stream'}))})}
 
 function renderAll(){renderDay();renderTabs();renderCal()}
 
