@@ -111,7 +111,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);
 th,td{text-align:left;padding:6px 10px;border-bottom:0.5px solid var(--border);white-space:nowrap}
 th{font-weight:500;color:var(--text2)}
 td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
-.desc{font-size:14px;color:var(--text2);margin:0 0 12px}
+.desc{font-size:14px;color:var(--text2);margin:0 0 12px;white-space:pre-line}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media (max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px 12px 32px}}
 </style>
@@ -186,7 +186,7 @@ var WKS=[
 {t:'Belastung 1',m:[11,16],ev:'Fr 20.11. frei, langer Ritt am Sa',Di:K('Sweetspot',3,15,.9,5),Mi:E(60,.6,'Locker'),Do:K('Sweetspot',2,25,.9,8),Sa:E(180,.62,'Langer Ritt'),So:E(120,.6,'Grundlage')},
 {t:'Belastung 2',m:[11,23],ev:'Fr max. 3 h, Sa 28.11. ruhige Tour, So 29.11. frei',Di:K('Sweetspot',4,12,.9,4),Mi:E(60,.6,'Locker'),Do:K('Schwelle',5,8,.97,4),Fr:['L',180,[[20,.78],[20,.78]],10],Sa:E(180,.53,'Ruhige Tour','Ruhige Tour, überwiegend flach, ohne Trainingsanspruch: unter 160 W, Puls niedrig. KH 30 bis 50 g pro Stunde.')},
 {t:'Erholung',m:[11,30],ev:'WTC #3 (So 06.12.)',Di:K('Sweetspot light',2,12,.88,5),Mi:E(60,.58,'Locker'),Do:['O'],Fr:E(90,.58,'Locker'),Sa:['A',45],So:wtc(3)},
-{t:'Belastung 1',m:[12,7],ev:'',st:['Mo','Do'],Di:['V'],Mi:K('Schwelle',4,8,.99,4),Do:K('Sweetspot',2,20,.9,6),Fr:E(180,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
+{t:'Belastung 1',m:[12,7],ev:'',st:['Mo','Do'],Di:['V'],Mi:K('Schwelle',4,8,.99,4),Do:K('Sweetspot',2,20,.9,6),Fr:E(180,.62,'Langer Ritt'),Sa:E(90,.58,'Locker','Locker, Gespräch muss möglich sein.\n\nIndoor-Variante (Rolle, Ø ca. 162 W, gleiche Belastung, alles unter ca. 190 W):\n1. 10 min einrollen 130→160 W\n2. 3×(5 min 165 W + 5 min 185 W)\n3. 5 min 150 W, Trittfrequenz frei\n4. 15 min @160 W: 5×(2 min 95–100 U/min + 1 min 105–110 U/min)\n5. 10 min 170 W, 70–75 U/min, sitzend\n6. 10 min 140–150 W: 4×(30 s links, 30 s rechts, 1 min beidbeinig), Rest locker\n7. 10 min ausrollen 150→120 W\nTrinken drinnen: 1 bis 1,5 l.'),So:E(90,.6,'Grundlage','Locker, Gespräch muss möglich sein.\n\nIndoor-Variante (Rolle, Ø ca. 170 W, gleiche Belastung):\n1. 10 min einrollen 130→165 W\n2. Pyramide je 5 min: 165/175/185/190/185/175/165/160 W\n3. 15 min @170 W: jede 3. Minute 30 s im Stehen\n4. 15 min @175 W, Kadenz-Leiter je 3 min: 80/90/100/90/80 U/min\n5. 10 min ausrollen 150→120 W')},
 {t:'Belastung 2',m:[12,14],ev:'',Di:K('Sweetspot',3,20,.9,5),Mi:E(60,.6,'Locker'),Do:K('Schwelle',4,10,.98,5),Fr:['L',210,[[20,.78],[20,.78]],10],Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
 {t:'Erholung',m:[12,21],ev:'Weihnachtswoche',Di:E(60,.58,'Locker'),Mi:E(45,.58,'Locker'),Do:K('Sweetspot light',2,12,.88,5),Fr:E(120,.58,'Locker'),Sa:E(60,.58,'Locker'),So:E(90,.58,'Locker')},
 {t:'Belastung 1',m:[12,28],ev:'',Di:K('Schwelle',3,12,.97,5),Mi:E(60,.6,'Locker'),Do:K('Sweetspot',3,15,.9,5),Fr:E(210,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
