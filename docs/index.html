@@ -112,6 +112,7 @@ th,td{text-align:left;padding:6px 10px;border-bottom:0.5px solid var(--border);w
 th{font-weight:500;color:var(--text2)}
 td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
 .desc{font-size:14px;color:var(--text2);margin:0 0 12px;white-space:pre-line}
+.iv{margin:8px 0 12px;padding:10px 12px;border-left:3px solid #185FA5;background:rgba(24,95,165,.08);border-radius:6px;color:var(--text)}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media (max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px 12px 32px}}
 </style>
@@ -278,7 +279,7 @@ h+='<p class="wi">Woche '+n+' · '+esc(wk.t)+(wk.ev?' · '+esc(wk.ev):'')+'</p>'
 var items=D.filter(function(w){return w.iso===selDate});
 if(!items.length)h+='<p class="free">Kein Rad heute.</p>';
 items.forEach(function(w){var s=w.name==='Einrollen'?'':getSt(selDate,w.name);
-h+='<div class="unit'+(sel===w.id?' on':'')+(s?' '+s:'')+'"><button class="ubtn" data-id="'+w.id+'"><span class="cn">'+esc(w.name)+(w.race?' (Rennen)':'')+'</span><span class="cs">'+hm(durOf(w))+' h · '+tssOf(w)+' TSS'+(w.race?'':' · '+esc(hl(w)))+'</span>'+profOf(w,34)+'</button>'+(w.name==='Einrollen'?'':sbtns(selDate,w.name))+'</div>'});
+h+='<div class="unit'+(sel===w.id?' on':'')+(s?' '+s:'')+'"><button class="ubtn" data-id="'+w.id+'"><span class="cn">'+esc(w.name)+(w.race?' (Rennen)':'')+'</span><span class="cs">'+hm(durOf(w))+' h · '+tssOf(w)+' TSS'+(w.race?'':' · '+esc(hl(w)))+'</span>'+profOf(w,34)+'</button>'+(w.name==='Einrollen'?'':sbtns(selDate,w.name))+'</div>';var ix=(w.desc||'').indexOf('Indoor-Variante');if(ix>-1)h+='<p class="desc iv">'+esc(w.desc.slice(ix))+'</p>'});
 if(stabi){var ss=getSt(selDate,'Stabi');h+='<div class="unit'+(ss?' '+ss:'')+'"><span class="cn">Stabi</span><span class="cs">Stabi-Einheit</span>'+sbtns(selDate,'Stabi')+'</div>'}
 var kh=KH[selDate]||[];if(kh.length)h+='<h3>Kohlenhydrate</h3><ul class="kh">'+kh.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>';
 h+='<div id="detail"></div>';
