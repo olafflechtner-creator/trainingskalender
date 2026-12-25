@@ -261,7 +261,7 @@ return out.map(function(s){if(s.rep)return s;
 var p=(s.p0+s.p1)/2,lo,hi,name,inten;
 if(s.p0!==s.p1){lo=Math.round(Math.min(s.p0,s.p1)*ftp);hi=Math.round(Math.max(s.p0,s.p1)*ftp)}else{lo=Math.round((p-.03)*ftp);hi=Math.round((p+.03)*ftp)}
 if(s.kind==='W'){name='Aufwaermen';inten=2}else if(s.kind==='C'){name='Ausfahren';inten=3}else if(s.kind==='F'){name='Test frei';inten=0}
-else if(p>=.75){name=Math.round(p*ftp)+' W'+(s.cad?' Kad '+s.cad:'');inten=0}else if(s.s<=600){name='Locker';inten=1}else{name='Grundlage';inten=0}
+else if(p>=.75||s.cad){name=Math.round(p*ftp)+' W'+(s.cad?' Kad '+s.cad:'');inten=0}else if(s.s<=600){name='Locker';inten=1}else{name='Grundlage';inten=0}
 return {s:s.s,lo:lo,hi:hi,name:name,inten:inten,open:s.kind==='F'}})}
 function fit(w){var ftp=FTP,steps=fitSteps(w,ftp),bytes=[];
 function u8(v){bytes.push(v&255)}function u16(v){u8(v);u8(v>>>8)}function u32(v){u16(v&0xFFFF);u16(v>>>16)}function raw(a){for(var i=0;i<a.length;i++)bytes.push(a[i])}

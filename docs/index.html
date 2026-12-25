@@ -160,6 +160,12 @@ function bEin(){var o=mk();o.add(600,.5,.7,'W','Aufwärmen');for(var l=0;l<3;l++
 var KD={'Sweetspot':['Sweetspot','Sweetspot, gleichmäßig, Kadenz 85 bis 95.'],'Sweetspot light':['Sweetspot','Kurze Sweetspot-Einheit in der Erholungswoche, Kadenz 85 bis 95.'],'Schwelle':['Threshold','Schwelle knapp unter FTP, Kadenz 85 bis 95.'],'VO2max':['VO2max','VO2max-Intervalle, hart aber kontrolliert, Kadenz 90 und mehr. Pausen locker treten.'],'Kraft':['Strength','Kraftausdauer im Sitzen bei niedriger Kadenz (50 bis 60 U/min), Druck aus den Beinen.']};
 function bVar(){var o=mk();o.add(600,0.4912,0.5789,'W','Einrollen');for(var i=0;i<3;i++){o.add(300,0.614,0.614,'S','Block '+(i+1)+'/3');o.add(180,0.5263,0.5263,'S','Locker')}for(var j=0;j<4;j++){o.add(60,0.7193,0.7193,'S','Kadenz 100+ '+(j+1)+'/4',true,100);o.add(120,0.5263,0.5263,'S','Locker')}o.add(180,0.4561,0.4561,'C','Ausrollen');return o}
 function bIV(k){var F=285,o=mk(),i;function w(x){return x/F}
+if(k==='Fr'){o.add(600,w(140),w(140),'W','Einrollen 140 W, 85 bis 90 U/min',true,88);
+o.add(480,w(150),w(150),'S','150 W, 90 U/min',true,90);
+for(i=0;i<3;i++){o.add(180,w(155),w(155),'S','Wechsel '+(i+1)+'/3: 155 W, schnell 100 U/min',true,100);o.add(180,w(145),w(145),'S','Wechsel '+(i+1)+'/3: 145 W, ruhig 80 U/min',true,80)}
+o.add(480,w(160),w(160),'S','160 W, 90 U/min',true,90);
+o.add(240,w(150),w(150),'S','150 W, 95 U/min',true,95);
+o.add(420,w(140),w(140),'C','Ausrollen 140 W, Trittfrequenz frei');return o}
 if(k==='Sa'){o.add(600,w(130),w(160),'W','Einrollen 130 bis 160 W');
 for(i=0;i<3;i++){o.add(300,w(165),w(165),'S','Block '+(i+1)+'/3: 165 W');o.add(300,w(185),w(185),'S','Block '+(i+1)+'/3: 185 W')}
 o.add(300,w(150),w(150),'S','Trittfrequenz frei');
@@ -188,6 +194,7 @@ if(t==='O')return {name:'Öffner',tag:'Openers',desc:'Öffner, 3 Tage vor dem Re
 if(t==='OL')return {name:'Öffner lang',tag:'Openers',desc:'Rennwoche: Beine wachhalten mit drei kurzen Tempoblöcken. Nicht mehr als geplant.',o:bOpenL(),kd:'c',hl:'3 x 3 min @ {w:0.88} (88 %), sonst locker'};
 if(t==='A')return {name:'Locker mit Antritten',slugx:'Locker_Antritte_'+sp[1],tag:'Openers',desc:'Beine wachhalten, 3 kurze Antritte.',o:bAnt(sp[1]),kd:'c',hl:sp[1]+' min locker @ {w:0.62}, 3 x 10 s Antritt @ {w:1.4}'};
 if(t==='V')return {name:'Locker variiert',slugx:'Locker_variiert',tag:'Endurance',desc:'Locker mit Abwechslung statt gleichmäßig, Ø ca. 160 W.',o:bVar(),kd:'e',hl:'10 min einrollen {w:0.4912} bis {w:0.5789}, 3 x (5 min @ {w:0.614} + 3 min @ {w:0.5263}), 4 x (1 min @ {w:0.7193}, Trittfrequenz 100+, + 2 min @ {w:0.5263}), 3 min ausrollen @ {w:0.4561}'};
+if(t==='IV'&&sp[1]==='Fr')return {name:'Locker Indoor',slugx:'Locker_Indoor',sk:'Locker',alt:1,tag:'Endurance',desc:'Kürzere, ganz lockere Variante für die Rolle statt der Einheit oben (55 min, Ø ca. 148 W). Nur eine der beiden fahren. Wasser reicht, bei Hunger 20 bis 30 g Kohlenhydrate.',o:bIV('Fr'),kd:'e',hl:'140 bis 160 W, in der Mitte 3 x (3 min 155 W mit 100 U/min + 3 min 145 W mit 80 U/min)'};
 if(t==='IV'){var sa=sp[1]==='Sa';return {name:(sa?'Locker':'Grundlage')+' Indoor',slugx:(sa?'Locker':'Grundlage')+'_Indoor',sk:sa?'Locker':'Grundlage',alt:1,tag:'Endurance',desc:'Indoor-Variante für die Rolle statt der Einheit oben, gleiche Belastung (Ø ca. '+(sa?160:167)+' W). Nur eine der beiden fahren.'+(sa?' Trinken drinnen: 1 bis 1,5 l.':''),o:bIV(sp[1]),kd:'e',hl:sa?'3 x (5 min 165 W + 5 min 185 W), Kadenz- und Einbein-Teil, alles unter ca. 190 W':'Pyramide 165 bis 190 W, Stehen- und Kadenz-Leiter-Teil'}}
 if(t==='EIN')return {name:'Einrollen',tag:'Openers',desc:'Einrollen vor dem Rennen (18 min).',o:bEin(),kd:'c',hl:'3 x 30 s @ {w:1.1} (110 %), sonst locker'};
 return null}
@@ -205,7 +212,7 @@ var WKS=[
 {t:'Erholung',m:[11,30],ev:'WTC #3 (So 06.12.)',Di:K('Sweetspot light',2,12,.88,5),Mi:E(60,.58,'Locker'),Do:['O'],Fr:E(90,.58,'Locker'),Sa:['A',45],So:wtc(3)},
 {t:'Belastung 1',m:[12,7],ev:'',st:['Mo','Do'],Di:['V'],Mi:K('Schwelle',4,8,.99,4),Do:K('Sweetspot',2,20,.9,6),Fr:E(180,.62,'Langer Ritt'),Sa:[E(90,.58,'Locker'),['IV','Sa']],So:[E(90,.6,'Grundlage'),['IV','So']]},
 {t:'Belastung 2',m:[12,14],ev:'',Di:K('Sweetspot',3,20,.9,5),Mi:E(60,.6,'Locker'),Do:K('Schwelle',4,10,.98,5),Fr:E(120,.6,'Grundlage'),Sa:['L',150,[[20,.78],[20,.78]],10,'Ritt mit Tempo'],So:E(120,.6,'Grundlage')},
-{t:'Erholung',m:[12,21],ev:'Weihnachtswoche',Di:E(60,.58,'Locker'),Mi:E(45,.58,'Locker'),Do:K('Sweetspot light',2,12,.88,5),Fr:E(120,.58,'Locker'),Sa:E(60,.58,'Locker'),So:E(90,.58,'Locker')},
+{t:'Erholung',m:[12,21],ev:'Weihnachtswoche',Di:E(60,.58,'Locker'),Mi:E(45,.58,'Locker'),Do:K('Sweetspot light',2,12,.88,5),Fr:[E(120,.58,'Locker'),['IV','Fr']],Sa:E(60,.58,'Locker'),So:E(90,.58,'Locker')},
 {t:'Belastung 1',m:[12,28],ev:'',Di:K('Schwelle',3,12,.97,5),Mi:E(60,.6,'Locker'),Do:K('Sweetspot',3,15,.9,5),Fr:E(210,.62,'Langer Ritt'),Sa:E(90,.58,'Locker'),So:E(90,.6,'Grundlage')},
 {t:'Belastung 2',m:[1,4],ev:'WTC #5 (So 10.01.)',Mo:E(60,.58,'Locker'),Di:['T','Rolle'],Mi:E(60,.6,'Locker'),Do:['A',45],Fr:E(150,.62,'Langer Ritt'),Sa:E(60,.58,'Locker'),So:wtc(5)},
 {t:'Erholung',m:[1,11],ev:'',Di:E(60,.58,'Locker'),Mi:E(60,.58,'Locker'),Do:K('Sweetspot light',2,12,.88,5),Fr:E(120,.58,'Locker'),Sa:E(60,.58,'Locker'),So:E(90,.58,'Locker')},
@@ -371,7 +378,7 @@ return out.map(function(s){if(s.rep)return s;
 var p=(s.p0+s.p1)/2,lo,hi,name,inten;
 if(s.p0!==s.p1){lo=Math.round(Math.min(s.p0,s.p1)*ftp);hi=Math.round(Math.max(s.p0,s.p1)*ftp)}else{lo=Math.round((p-.03)*ftp);hi=Math.round((p+.03)*ftp)}
 if(s.kind==='W'){name='Aufwaermen';inten=2}else if(s.kind==='C'){name='Ausfahren';inten=3}else if(s.kind==='F'){name='Test frei';inten=0}
-else if(p>=.75){name=Math.round(p*ftp)+' W'+(s.cad?' Kad '+s.cad:'');inten=0}else if(s.s<=600){name='Locker';inten=1}else{name='Grundlage';inten=0}
+else if(p>=.75||s.cad){name=Math.round(p*ftp)+' W'+(s.cad?' Kad '+s.cad:'');inten=0}else if(s.s<=600){name='Locker';inten=1}else{name='Grundlage';inten=0}
 return {s:s.s,lo:lo,hi:hi,name:name,inten:inten,open:s.kind==='F'}})}
 function fit(w){var ftp=FTP,steps=fitSteps(w,ftp),bytes=[];
 function u8(v){bytes.push(v&255)}function u16(v){u8(v);u8(v>>>8)}function u32(v){u16(v&0xFFFF);u16(v>>>16)}function raw(a){for(var i=0;i<a.length;i++)bytes.push(a[i])}
